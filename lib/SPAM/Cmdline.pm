@@ -84,53 +84,53 @@ has migrate => ( is => 'rwp');
 sub BUILD ($self, $args)
 {
   my @options = (
-    'host=s'     => sub { $self->_add_host(split(/,/, $_[1])) },
-    'hostre=s'   => sub { $self->_set_hostre($_[1]) },
-    'force-host=s' => sub {
+    'host|h=s'   => sub { $self->_add_host(split(/,/, $_[1])) },
+    'hostre|e=s'   => sub { $self->_set_hostre($_[1]) },
+    'force-host|f=s' => sub {
       $self->_set_forcehost([]) unless $self->has_forcehost;
       push(@{$self->forcehost}, $_[1]);
     },
-    'switch!'    => sub { $self->_set_switch($_[1]) },
-    'arptable!'  => sub { $self->_set_arptable($_[1]) },
-    'mactable!'  => sub { $self->_set_mactable($_[1]) },
-    'save!'      => sub {
+    'switch|w!'    => sub { $self->_set_switch($_[1]) },
+    'arptable|a!'  => sub { $self->_set_arptable($_[1]) },
+    'mactable|m!'  => sub { $self->_set_mactable($_[1]) },
+    'save|s!'      => sub {
       $self->_set_save($_[1]);
       if(!$self->save) { $self->_set_no_lock(1) }
     },
-    'maint'      => sub {
+    'maint|M'      => sub {
       $self->_set_maintenance($_[1]);
       $self->_set_inhibit_poll('--maint');
     },
-    'quick'      => sub { $self->_set_mactable(0); $self->_set_arptable(0); },
-    'hostinfo',  => sub {
+    'quick|q'    => sub { $self->_set_mactable(0); $self->_set_arptable(0); },
+    'hostinfo|i',  => sub {
       $self->_set_hostinfo(1);
       $self->_set_no_lock(1);
     },
-    'arpservers' => sub {
+    'arpservers|A' => sub {
       $self->_set_list_arpservers($_[1]);
       $self->_set_no_lock(1);
       $self->_set_inhibit_poll('--arpservers');
     },
-    'hosts'      => sub {
+    'hosts|H'      => sub {
       $self->_set_list_hosts($_[1]);
       $self->_set_no_lock(1);
       $self->_set_inhibit_poll('--hosts');
     },
-    'tasks=i'    => sub {
+    'tasks|t=i'    => sub {
       if($_[1] < 1 || $_[1] > 16) { die '--tasks must be between 1 and 16'; }
       $self->_set_tasks($_[1]);
     },
-    'autoreg'    => sub { $self->_set_autoreg($_[1]) },
-    'remove=s'   => sub {
+    'autoreg|g'    => sub { $self->_set_autoreg($_[1]) },
+    'remove|R=s'   => sub {
       $self->_set_remove_host($_[1]);
       $self->_set_inhibit_poll('--remove');
     },
-    'worklist'   => sub {
+    'worklist|W'   => sub {
       $self->_set_list_worklist($_[1]);
       $self->_set_no_lock(1);
       $self->_set_inhibit_poll('--worklist');
     },
-    'migrate:s'  => sub {
+    'migrate|G:s'  => sub {
       if($_[1] eq '' || (looks_like_number($_[1]) && $_[1] >= 0)) {
         $self->_set_migrate($_[1]);
         $self->_set_inhibit_poll('--migrate');
@@ -139,9 +139,12 @@ sub BUILD ($self, $args)
       }
     },
     'nolock'     => sub { $self->_set_no_lock(1) },
-    'debug'      => \$ENV{'SPAM_DEBUG'},
+    'debug|d'    => \$ENV{'SPAM_DEBUG'},
     'help|?'     => sub { help(); exit(0); }
   );
+
+  # enable short-form options bundling
+  Getopt::Long::Configure ('bundling');
 
   # if invoked with 'cmdline' argument, use the value of that argument to parse
   # options from; this is useful for tests
@@ -175,28 +178,28 @@ Usage: spam-collector [OPTIONS]
 
 Options that modify standard processing run:
 
-  --[no]switch    turn polling for switch data on or off (default on)
-  --[no]arptable  turn polling for ARP table on or off (default off)
-  --[no]mactable  turn getting bridging table on or off (default on)
-  --[no]autoreg   turn autoregistration of outlets on or off (default off)
-  --[no]save      turn saving data to database on or off (default on)
-  --quick         equivalent of --noarptable and --nomactable
-  --hostinfo      only read basic info, show it and quit
-  --host=HOST     poll only HOST, can be used multiple times (default all)
-  --hostre=RE     poll only hosts matching the regexp
-  --force-host=H  poll host H even if it is not in database
-  --tasks=N       number of tasks to be run (N is 1 to 16, default 8)
-  --debug         turn on debug mode
+  -w, --[no]switch    turn polling for switch data on or off (default on)
+  -a, --[no]arptable  turn polling for ARP table on or off (default off)
+  -m, --[no]mactable  turn getting bridging table on or off (default on)
+  -g, --[no]autoreg   turn autoregistration of outlets on or off (default off)
+  -s, --[no]save      turn saving data to database on or off (default on)
+  -q, --quick         equivalent of --noarptable and --nomactable
+  -i, --hostinfo      only read basic info, show it and quit
+  -h, --host=HOST     poll only HOST, can be used multiple times (default all)
+  -e, --hostre=RE     poll only hosts matching the regexp
+  -f, --force-host=H  poll host H even if it is not in database
+  -t, --tasks=N       number of tasks to be run (N is 1 to 16, default 8)
+  -d, --debug         turn on debug mode
 
 Options that initiate special actions and prevent normal processing:
 
-  --remove=HOST   remove HOST from database and exit
-  --maint         perform database maintenance and exit
-  --arpservers    list known ARP servers and exit
-  --worklist      display list of switches that would be processed and exit
-  --hosts         list known hosts and exit
-  --migrate[=N]   upgrade or downgrade database schema
-  --help, -?      this help
+  -R, --remove=HOST   remove HOST from database and exit
+  -M, --maint         perform database maintenance and exit
+  -A, --arpservers    list known ARP servers and exit
+  -W, --worklist      display list of switches that would be processed and exit
+  -H, --hosts         list known hosts and exit
+  -G, --migrate[=N]   upgrade or downgrade database schema
+  -?, --help          this help
 
 EOHD
 }
