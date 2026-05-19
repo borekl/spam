@@ -230,7 +230,7 @@ try {
         die "hostinfo only\n" if $cmd->hostinfo;
 
         # find changes and update status table
-        $hi->update_db(autoreg => $cmd->autoreg);
+        $hi->update_db(autoreg => $cmd->autoreg) if $cmd->save;
 
       }
 

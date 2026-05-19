@@ -27,6 +27,9 @@ has mactable => ( is => 'rwp', default => 1 );
 # turn autoregistration of outlets on or off
 has autoreg => ( is => 'rwp' );
 
+# turn save to database on or off
+has save => ( is => 'rwp', default => 1 );
+
 # hosts to be polled (by enumeration)
 has hosts => (
   is => 'rwp',
@@ -90,6 +93,10 @@ sub BUILD ($self, $args)
     'switch!'    => sub { $self->_set_switch($_[1]) },
     'arptable!'  => sub { $self->_set_arptable($_[1]) },
     'mactable!'  => sub { $self->_set_mactable($_[1]) },
+    'save!'      => sub {
+      $self->_set_save($_[1]);
+      if(!$self->save) { $self->_set_no_lock(1) }
+    },
     'maint'      => sub {
       $self->_set_maintenance($_[1]);
       $self->_set_inhibit_poll('--maint');
@@ -172,6 +179,7 @@ Options that modify standard processing run:
   --[no]arptable  turn polling for ARP table on or off (default off)
   --[no]mactable  turn getting bridging table on or off (default on)
   --[no]autoreg   turn autoregistration of outlets on or off (default off)
+  --[no]save      turn saving data to database on or off (default on)
   --quick         equivalent of --noarptable and --nomactable
   --hostinfo      only read basic info, show it and quit
   --host=HOST     poll only HOST, can be used multiple times (default all)
