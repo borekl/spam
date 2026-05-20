@@ -322,8 +322,7 @@ sub normalize_search
 
     # normalize switch name
     if($k eq 'host') {
-      $val =~ s/\W//g;
-      $val = lc($val);
+      $val = uc($val);
     }
 
     # normalize IPv4 address
