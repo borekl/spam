@@ -25,7 +25,7 @@ sub _build_auth_vlans ($self)
       for my $sid (keys %{$cafSessionTable->{$if}}) {
         if(exists $cafSessionTable->{$if}{$sid}{'cafSessionAuthVlan'}) {
           my $v = $cafSessionTable->{$if}{$sid}{'cafSessionAuthVlan'}{'value'};
-          $vlans{$v} = undef if $v > 0 && $v < 1000;
+          $vlans{$v} = undef if $v > 0 && $v < 4096;
         }
       }
     }
