@@ -112,8 +112,8 @@ sub iterate_macs ($self, $cb)
       # don't consider MACs on ports that receive CDP except when the device is
       # a phone
       next if
-        $self->cdp_port($if)
-        && !$self->cdp_single_device_is($if, 'phone');
+        !$self->cdp_single_device_is($if, 'phone')
+        && $self->cdp_port($if);
 
       # normalize MAC (FIXME: do we need this?)
       my $mac_n = $normalize->($mac);
