@@ -110,9 +110,10 @@ sub iterate_macs ($self, $cb)
       next unless exists $self->ifindex_to_port->{$if};
 
       # don't consider MACs on ports that receive CDP except when the device is
-      # a phone
+      # a phone or a host
       next if
         !$self->cdp_single_device_is($if, 'phone')
+        && !$self->cdp_single_device_is($if, 'host')
         && $self->cdp_port($if);
 
       # normalize MAC (FIXME: do we need this?)

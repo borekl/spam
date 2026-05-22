@@ -59,10 +59,7 @@ sub cdp_single_device_is($self, $if, $capability)
 
   # check the caps
   my $caps = oct('0b0' . $cdp_entry->{$cdpdevs[0]}{cdpCacheCapabilities}{bitstring});
-  for my $cap (keys %cdp_capabilities) {
-    if($cdp_capabilities{$cap} & $caps) { return 1; }
-  }
-  return undef;
+  return $cdp_capabilities{lc $capability} & $caps;
 }
 
 1;
