@@ -1,5 +1,7 @@
 #!/usr/bin/perl
 
+# perl examples/load-hosts.pl
+# 
 # list configured sources of informations, both switches and arp sources
 # (routers)
 
