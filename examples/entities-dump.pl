@@ -9,7 +9,7 @@ use Data::Dumper;
 
 # create a host instance with hostname
 my $h = SPAM::Host->new(
-  name => 'rcns04',
+  name => $ARGV[0],
   roles => [ 'switch' ],
   mesg => sub ($s, @arg) {
     tty_message("$s\n", @arg);
